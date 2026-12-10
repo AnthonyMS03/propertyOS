@@ -1,0 +1,54 @@
+import React, { useState } from "react";
+
+
+export default function TenantPortal() {
+const tenant = {
+name: "Alex Rivera",
+property: "123 Main St, Unit 2B",
+email: "alex@example.com",
+id: "tenant123",
+};
+
+
+const [amountDue, setAmountDue] = useState(1500);
+const [isPaying, setIsPaying] = useState(false);
+const [paidThisMonth, setPaidThisMonth] = useState(false);
+
+
+const handlePayRent = async () => {
+if (paidThisMonth || amountDue <= 0) return;
+setIsPaying(true);
+try {
+const res = await fetch("http://localhost:4242/create-checkout-session", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ amount: amountDue, tenantId: tenant.id, landlordId: "landlord123" }),
+});
+const data = await res.json();
+if (data.url) window.location.href = data.url;
+} catch (err) {
+console.error(err);
+alert("Payment failed. Please try again.");
+} finally {
+setIsPaying(false);
+}
+};
+
+
+return (
+<div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
+<div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md text-center">
+<h1 className="text-2xl font-bold mb-4">Tenant Portal</h1>
+<p className="mb-2 font-semibold">Property: {tenant.property}</p>
+<p className="mb-4 font-semibold">Amount Due: ${amountDue}</p>
+<button
+onClick={handlePayRent}
+disabled={isPaying || paidThisMonth}
+className="w-full rounded-xl bg-emerald-600 px-4 py-2 text-white disabled:opacity-50"
+>
+{isPaying ? "Processing..." : paidThisMonth ? "Paid" : "Pay Rent"}
+</button>
+</div>
+</div>
+);
+}
